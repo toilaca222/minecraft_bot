@@ -13,7 +13,13 @@ const BOTS = [
     host: 'toilacareal.aternos.me',
     port: 25565,
     username: 'anhtrai_promax',
-    version: '1.21.1', // 1.21.11 không tồn tại; dùng 1.21.1 (nearest valid)
+    version: '1.21.1',
+  },
+  {
+    host: 'toilacareal.aternos.me',
+    port: 25565,
+    username: 'BotAFK_ProMax',
+    version: '1.21.1',
   },
 ];
 
