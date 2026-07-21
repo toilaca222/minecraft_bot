@@ -57,6 +57,16 @@ function spawnBot(config) {
   });
 }
 
+// ── HTTP keep-alive server (dùng cho UptimeRobot / ping) ──────
+const http = require('http');
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Bot đang chạy!');
+}).listen(PORT, () => {
+  console.log(`[HTTP] ✅ Status server đang lắng nghe tại port ${PORT}`);
+});
+
 // Khởi động tất cả các bot
 BOTS.forEach((config) => spawnBot(config));
 
