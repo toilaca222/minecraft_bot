@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/minecraft-bot",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node src/bot.js",
+    "start": "node src/bot.js"
+  },
+  "dependencies": {
+    "mineflayer": "^4.23.0"
+  }
+}
