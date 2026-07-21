@@ -1,81 +1,32 @@
 const mineflayer = require('mineflayer');
+const http = require('http');
 
-const RECONNECT_DELAY = 10000; // ms
+// 1. Tạo cổng mạng port 3000 để cài UptimeRobot
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.write('Bot AFK dang hoat dong!');
+  res.end();
+}).listen(3000, () => {
+  console.log('[HTTP] Status server đang chạy tại port 3000');
+});
 
-const BOTS = [
-  {
-    host: 'toilacareal.aternos.me',
-    port: 25565,
-    username: 'BotAFK_ToiLaCareal',
-    version: '1.20.1',
-  },
-  {
-    host: 'toilacareal.aternos.me',
-    port: 25565,
-    username: 'anhtrai_promax',
-    version: '1.21.1',
-  },
-  {
-    host: 'toilacareal.aternos.me',
-    port: 25565,
-    username: 'BotAFK_ProMax',
-    version: '1.21.1',
-  },
-];
-
-function spawnBot(config) {
-  const tag = `[${config.username}]`;
-  console.log(`${tag} Đang kết nối tới ${config.host}:${config.port}...`);
-
+// 2. Cấu hình 1 bot duy nhất
+function createBot() {
   const bot = mineflayer.createBot({
-    host: config.host,
-    port: config.port,
-    username: config.username,
-    version: config.version,
+    host: 'toilacareal.aternos.me',
+    port: 25565,
+    username: 'BotAFK_DuyNhat',
+    version: '1.21',
     auth: 'offline',
   });
 
-  bot.on('login', () => {
-    console.log(`${tag} ✅ Đã vào server!`);
+  bot.on('login', () => console.log('[BOT] Đã kết nối thành công!'));
+  bot.on('spawn', () => bot.chat('Bot AFK đã vào server!'));
+  bot.on('end', () => {
+    console.log('[BOT] Mất kết nối. Tự vào lại sau 10 giây...');
+    setTimeout(createBot, 10000);
   });
-
-  bot.on('spawn', () => {
-    console.log(`${tag} 🌍 Đã spawn vào thế giới.`);
-    bot.chat(`Chào cả nhà! Mình là ${config.username}, AFK 24/7.`);
-  });
-
-  bot.on('message', (jsonMsg) => {
-    const text = jsonMsg.toString().trim();
-    if (text) console.log(`${tag} 💬 ${text}`);
-  });
-
-  bot.on('kicked', (reason) => {
-    console.log(`${tag} 🚫 Bị kick: ${reason}`);
-  });
-
-  bot.on('error', (err) => {
-    console.error(`${tag} ❌ Lỗi: ${err.message}`);
-  });
-
-  bot.on('end', (reason) => {
-    console.log(`${tag} ⚠️  Mất kết nối (${reason}). Kết nối lại sau ${RECONNECT_DELAY / 1000}s...`);
-    setTimeout(() => spawnBot(config), RECONNECT_DELAY);
-  });
+  bot.on('error', (err) => console.log(`[BOT] Lỗi: ${err.message}`));
 }
 
-// ── HTTP keep-alive server (dùng cho UptimeRobot / ping) ──────
-const http = require('http');
-const PORT = process.env.PORT || 3000;
-http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('Bot đang chạy!');
-}).listen(PORT, () => {
-  console.log(`[HTTP] ✅ Status server đang lắng nghe tại port ${PORT}`);
-});
-
-// Khởi động tất cả các bot
-BOTS.forEach((config) => spawnBot(config));
-
-process.on('uncaughtException', (err) => {
-  console.error(`[GLOBAL] Lỗi không bắt được: ${err.message}`);
-});
+createBot();
