@@ -2,12 +2,13 @@ const mineflayer = require('mineflayer');
 const http = require('http');
 
 // 1. Tạo cổng mạng port 3000 để cài UptimeRobot
+const PORT = process.env.PORT || 8000;
 http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.write('Bot AFK dang hoat dong!');
   res.end();
-}).listen(3000, () => {
-  console.log('[HTTP] Status server đang chạy tại port 3000');
+}).listen(PORT, () => {
+  console.log(`[HTTP] Status server đang chạy tại port ${PORT}`);
 });
 
 // 2. Cấu hình 1 bot duy nhất
