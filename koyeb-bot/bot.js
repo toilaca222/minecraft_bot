@@ -23,11 +23,29 @@ function createBot() {
     auth: 'offline',
   });
 
+  let afkInterval = null;
+
   bot.on('login', () => console.log(`[BOT] Da ket noi thanh cong: ${bot.username}`));
-  bot.on('spawn',  () => bot.chat('Bot AFK da vao server!'));
+
+  bot.on('spawn', () => {
+    bot.chat('Bot AFK da vao server!');
+
+    // Nhảy mỗi 30 giây để Aternos không tắt server
+    afkInterval = setInterval(() => {
+      try {
+        bot.setControlState('jump', true);
+        setTimeout(() => bot.setControlState('jump', false), 500);
+        console.log('[BOT] Jumping de giu server song...');
+      } catch (e) {
+        // ignore
+      }
+    }, 30000);
+  });
+
   bot.on('kicked', (r) => console.log(`[BOT] Bi kick: ${r}`));
   bot.on('error',  (e) => console.log(`[BOT] Loi: ${e.message}`));
   bot.on('end',    (r) => {
+    if (afkInterval) clearInterval(afkInterval);
     console.log(`[BOT] Mat ket noi (${r}). Thu lai sau ${RECONNECT_DELAY / 1000}s...`);
     setTimeout(createBot, RECONNECT_DELAY);
   });
